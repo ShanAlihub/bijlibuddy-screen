@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BijliBuddy Screen — answers as screens, not chat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0c1210;color:#eef4ef}
+.wrap{max-width:1080px;margin:auto;padding:36px 22px 60px}
+h1{font-size:clamp(34px,6vw,64px);line-height:.95;margin:8px 0 12px;letter-spacing:-.03em}
+.sub{color:#a9bdb0;font-size:18px;max-width:640px}
+.tag{color:#ffd84d;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.prompt{display:flex;gap:10px;margin:28px 0 14px;flex-wrap:wrap}
+input,select{background:#16211b;color:#fff;border:1px solid #2c3d33;border-radius:14px;padding:16px;font-size:17px}
+input{flex:1;min-width:220px}
+button{background:#ffd84d;color:#161300;border:0;border-radius:14px;padding:16px 22px;font-weight:800;font-size:16px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.chip{background:#16211b;border:1px solid #2c3d33;color:#cfe0d4;padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:#131d17;border:1px solid #26362c;border-radius:22px;padding:24px}
+.card h2{margin:0 0 4px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#8fae99}
+.big{font-size:44px;font-weight:850;letter-spacing:-.03em;margin:8px 0}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #223129;color:#cfe0d4}
+.bar{height:14px;background:#223129;border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:#ffd84d;border-radius:99px}
+.slab{display:grid;grid-template-columns:78px 1fr 76px;gap:10px;align-items:center;margin:10px 0;color:#cfe0d4}
+.check{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #223129;align-items:flex-start}
+.check b{color:#ffd84d;white-space:nowrap}
+.note{color:#8fae99;font-size:13px;margin-top:18px}
+</style></head><body><div class="wrap">
+<div class="tag">Burn The Chat · Application track</div>
+<h1>Your bill,<br>answered as screens.</h1>
+<p class="sub">Paste your electricity bill details and get the right screen back — breakdown, slab chart, and the actions that cut next month's bill. No chat wall.</p>
+<div class="prompt">
+<input id="units" type="number" value="342" min="1" aria-label="Units used">
+<select id="city"><option>Lahore (LESCO)</option><option>Karachi (K-Electric)</option><option>Islamabad (IESCO)</option></select>
+<button onclick="render()">Show my screens →</button>
+</div>
+<div class="chips">
+<button class="chip" onclick="setU(180)">180 units · small home</button>
+<button class="chip" onclick="setU(342)">342 units · family</button>
+<button class="chip" onclick="setU(520)">520 units · AC heavy</button>
+</div>
+<div class="grid" id="out"></div>
+<p class="note">Sample tariff model for demo (slab rates illustrative, incl. taxes &amp; surcharges estimate). Built with OpenUI scaffold in <code>bijlibuddy-screen/</code>; this screen layer runs standalone so anyone can try it instantly.</p>
+</div>
+<script>
+const slabs=[[100,16.48],[200,22.95],[300,27.14],[700,32.03],[1e9,35.22]];
+function calc(u){let rem=u,prev=0,cost=0,parts=[];
+ for(const[cap,rate]of slabs){const n=Math.max(0,Math.min(u,cap)-prev);if(n>0){parts.push({label:prev+'–'+(cap>9000?'700+':cap),n,rate,amt:n*rate});cost+=n*rate}prev=cap;if(u<=cap)break}
+ const fpa=u*3.2,tax=cost*.17,fee=75,total=cost+fpa+tax+fee;
+ return{cost,fpa,tax,fee,total,parts}}
+const fmt=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
+function setU(u){document.getElementById('units').value=u;render()}
+function render(){const u=+document.getElementById('units').value||342,c=calc(u);
+ const over=Math.max(0,u-300),save1=Math.round(over*8),save2=Math.round(u*.12*30),save3=Math.round(u*.07*30);
+ document.getElementById('out').innerHTML=`
+ <section class="card"><h2>Screen 1 · Where it went</h2><div class="big">${fmt(c.total)}</div>
+ <div class="row"><span>${u} units energy</span><b>${fmt(c.cost)}</b></div>
+ <div class="row"><span>Fuel adjustment</span><b>${fmt(c.fpa)}</b></div>
+ <div class="row"><span>Taxes (17%)</span><b>${fmt(c.tax)}</b></div>
+ <div class="row"><span>Fixed charges</span><b>${fmt(c.fee)}</b></div>
+ <p class="note">Energy is ${Math.round(c.cost/c.total*100)}% of your bill. Taxes + fuel add ${fmt(c.fpa+c.tax)}.</p></section>
+ <section class="card"><h2>Screen 2 · Your slab climb</h2>
+ ${c.parts.map(p=>`<div class="slab"><span>${p.label}</span><div class="bar"><i style="width:${Math.min(100,p.amt/c.cost*160)}%"></i></div><b>${fmt(p.amt)}</b></div>`).join('')}
+ <p class="note">${over>0?`You crossed 300 units — those ${over} extra units are your most expensive. Dropping under 300 saves about <b style="color:#ffd84d">${fmt(save1)}/month</b>.`:'You stayed under 300 units. Protect that slab — it is your cheapest power.'}</p></section>
+ <section class="card"><h2>Screen 3 · Cut next month</h2>
+ <div class="check"><span>🌡️</span><div>AC at 26°C + fan, not 22°C alone<br><b>save ~${fmt(save2)}/mo</b></div></div>
+ <div class="check"><span>🧺</span><div>Washing + ironing in one off-peak block<br><b>save ~${fmt(save3)}/mo</b></div></div>
+ <div class="check"><span>🔌</span><div>Kill standby: TV, charger, microwave clock<br><b>save ~Rs 450/mo</b></div></div>
+ <p class="note">Tap a screen, not a paragraph. That is the whole idea.</p></section>`}
+render();
+</script></body></html>
