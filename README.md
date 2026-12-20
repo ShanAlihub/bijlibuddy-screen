@@ -17,4 +17,4 @@ An electricity bill is numbers, slabs, and charges. BijliBuddy Screen answers wi
 
 ## Demo
 
-A 26-second demo video is ready; there is no public demo link yet.
+Watch the demo video: https://drive.google.com/file/d/1aP8W-uijBEPAmn_ke2kFX7AKLa2-xEv4/view?usp=drivesdk
