@@ -15,6 +15,16 @@ Built for #BurnTheChat (OpenUI Buildathon), Application track, by Shan Ali.
 
 An electricity bill is numbers, slabs, and charges. BijliBuddy Screen answers with real screens — a breakdown, a slab chart, and a savings checklist — so the answer is readable at a glance.
 
+## App
+
+Open `index.html` in a browser to run BijliBuddy Screen.
+
+## Screenshots
+
+![BijliBuddy Screen on desktop](shot-desktop.png)
+
+![BijliBuddy Screen on mobile](shot-mobile.png)
+
 ## Demo
 
 Watch the demo video: https://drive.google.com/file/d/1aP8W-uijBEPAmn_ke2kFX7AKLa2-xEv4/view?usp=drivesdk
