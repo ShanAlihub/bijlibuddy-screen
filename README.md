@@ -1,30 +1,53 @@
-# BijliBuddy Screen
+# BijliBuddy Screen — Burn The Chat (Application track)
 
-Paste your electricity bill details and get the right screen back: slab chart, where the money went, and three actions that cut next month's bill — no chat wall.
+Paste your electricity bill details and get the right screen back: slab chart,
+where the money went, and the three actions that cut next month's bill — no
+chat wall.
 
-Built for #BurnTheChat (OpenUI Buildathon), Application track, by Shan Ali.
+## The OpenUI app (`bijlibuddy-screen/`)
 
-## How it works
+A real [OpenUI](https://www.openui.com) app (Next.js + LangGraph agent +
+OpenUI Lang components), scaffolded with
+`npx @openuidev/cli@latest create bijlibuddy-screen` and customized for
+BijliBuddy:
 
-1. **Bill input** — paste your electricity bill details (units used, amount, slab/rate information).
-2. **Breakdown screen** — see where the money went instead of reading a wall of text.
-3. **Slab chart** — a visual chart showing which tariff slab your usage falls into and what pushed the bill up.
-4. **Savings checklist** — three concrete actions that can cut next month's bill.
+- **`src/lib/tools/electricity-bill.ts`** — the `analyze_electricity_bill`
+  tool. Takes units (+ optional city/company) and returns JSON: total,
+  energy cost, fuel adjustment, tax, fixed charges, per-slab breakdown,
+  an over-300-units warning, and three savings actions with rupee estimates.
+- **`src/agent.ts`** — wires the tool into the agent and appends BijliBuddy
+  instructions to the system prompt: always answer bill questions as
+  screens/cards/charts via OpenUI components (breakdown card, slab chart,
+  savings checklist), never a chat wall; call the tool for numbers, never
+  invent totals.
+- **`src/lib/starters.tsx`** — bill starters ("342 units in Lahore — where
+  did my money go?", "520 units, AC heavy…", "180 units — am I in a safe
+  slab?").
 
-## Why screens, not chat
+### Run it
 
-An electricity bill is numbers, slabs, and charges. BijliBuddy Screen answers with real screens — a breakdown, a slab chart, and a savings checklist — so the answer is readable at a glance.
+```bash
+cd bijlibuddy-screen
+npm ci
+npx @openuidev/cli@latest generate-api-key   # writes THESYS_API_KEY to .env
+npm run dev
+```
 
-## App
+Then open the printed localhost URL and tap a starter, or type your units.
+Env vars are listed (names only) in `bijlibuddy-screen/.env.example`;
+`.env` is git-ignored and never committed.
 
-Open `index.html` in a browser to run BijliBuddy Screen.
+## Standalone demo (`index.html`)
 
-## Screenshots
+Open `index.html` in any browser — no key, no install. Same bill math and
+the same three screens, so anyone can try the idea instantly.
 
-![BijliBuddy Screen on desktop](shot-desktop.png)
+## Screens
 
-![BijliBuddy Screen on mobile](shot-mobile.png)
+1. **Where it went** — bill breakdown card (total, energy, fuel, tax, fixed)
+2. **Slab climb** — per-slab chart + over-300 warning
+3. **Cut next month** — savings checklist with rupee estimates
 
-## Demo
-
-Watch the demo video: https://drive.google.com/file/d/1aP8W-uijBEPAmn_ke2kFX7AKLa2-xEv4/view?usp=drivesdk
+Sample tariff model for demo: progressive slabs (Rs 16.48 / 22.95 / 27.14 /
+32.03 / 35.22 per unit), fuel adjustment Rs 3.2/unit, 17% tax, Rs 75 fixed.
+Rates are illustrative, not an official DISCO/K-Electric tariff.
